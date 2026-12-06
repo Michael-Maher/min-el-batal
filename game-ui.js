@@ -646,7 +646,7 @@ var GameUI = (function () {
         'museum-screen': { icon: 'museum', art: 'card-faith', tint: '106,53,217', title: 'متحف الكنوز', sub: 'كل كنز بتجمعه من دروسك بيتعرض هنا' },
         'info-screen': { icon: 'compass', art: 'card-l2', tint: '25,90,200', title: 'دليل اللعبة', sub: 'إزاي تلعب وتكسب نجوم وجواهر' },
         'rewards-shop-screen': { icon: 'gift', art: 'bg-shop', tint: '190,90,10', title: 'متجر الهدايا', sub: 'استبدل نجومك وجواهرك بهدايا حقيقية' },
-        'bible-reading-screen': { icon: 'bible', art: 'card-james', tint: '90,50,200', title: 'إنجيل مار مرقس', sub: 'أصحاح كل يوم يقرّبك أكتر' },
+        'bible-reading-screen': { icon: 'bible', art: 'card-james', tint: '90,50,200', title: (typeof BIBLE_READING !== 'undefined' ? BIBLE_READING.title : 'الإنجيل'), sub: 'أصحاح كل يوم يقرّبك أكتر' },
         'devotion-screen': { icon: 'candle', art: 'bg-spiritual', tint: '90,50,200', title: 'خلوتي الشخصية', sub: 'وقتك الخاص مع ربنا الصبح وبليل' },
         'exercises-screen': { icon: 'dumbbell', art: 'bg-spiritual', tint: '90,50,200', title: 'التداريب الروحية', sub: 'تمرين صغير كل يوم بيعمل فرق كبير' },
         'shop-screen': { icon: 'sword', art: 'bg-shop', tint: '150,70,10', title: 'متجر سلاح الله', sub: 'البس سلاح الله الكامل واكسب قوى جديدة' },
@@ -822,7 +822,7 @@ var GameUI = (function () {
             var done = grid.querySelectorAll('.bible-ch-item.done').length, total = grid.children.length;
             var wrap = document.createElement('div');
             wrap.className = 'gx-chroad-wrap';
-            wrap.innerHTML = '<div class="gx-chroad-head"><b>رحلة إنجيل مرقس</b><span>' + img('bible') + ' ' + done + ' / ' + total + ' أصحاح</span></div>';
+            wrap.innerHTML = '<div class="gx-chroad-head"><b>رحلة ' + (typeof BIBLE_READING !== 'undefined' ? BIBLE_READING.title.replace('إنجيل مار ', 'إنجيل ') : 'الإنجيل') + '</b><span>' + img('bible') + ' ' + done + ' / ' + total + ' أصحاح</span></div>';
             grid.classList.add('gx-chroad');
             wrap.appendChild(grid);
             body.insertBefore(wrap, body.firstChild);

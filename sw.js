@@ -3,7 +3,7 @@
 // ============================================================
 
 // --- Cache Config ---
-var CACHE_NAME = 'min-el-batal-v51';
+var CACHE_NAME = 'min-el-batal-v52';
 var STATIC_ASSETS = [
     '/',
     '/index.html',

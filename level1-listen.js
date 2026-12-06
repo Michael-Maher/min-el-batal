@@ -111,7 +111,17 @@ function l1ListenVoice() {
 }
 function l1ListenAvailable() { return !l1Listen.broken && !!(l1Listen.voice || (l1Listen.voice = l1ListenVoice())); }
 
+// Admin switch: gameContent/locks.feature_listen.locked = the read-aloud and music buttons are off for everyone.
+function l1ListenDisabled() { return typeof isContentLocked === 'function' && isContentLocked('feature_listen'); }
+// Called when the admin locks change (subscribeContentLocks): stop and refresh the buttons on screen.
+function l1ListenApplyLock() {
+    if (l1ListenDisabled()) l1ListenStop(true);
+    var slot = document.querySelector('.l1-listen-slot');
+    if (slot) slot.innerHTML = l1ListenButtonsHtml();
+}
+
 function l1ListenButtonsHtml() {
+    if (l1ListenDisabled()) return '';
     var h = '';
     if (l1ListenAvailable()) h += '<button class="l1-listen-btn' + (l1Listen.on ? ' on' : '') + '" onclick="l1ListenToggle()" aria-label="اسمع الكارت">' + (l1Listen.on ? '⏹️ وقّف' : '🔊 اسمع') + '</button>';
     h += '<button class="l1-music-btn' + (l1Listen.music ? ' on' : '') + '" onclick="l1MusicToggle()" aria-label="موسيقى هادية">🎵</button>';
@@ -176,6 +186,7 @@ function l1ListenStop(all) {
 
 // Called by l1RenderLearn after every render. Re-renders of the same card (e.g. after answering a check) are not re-read.
 function l1ListenOnCard() {
+    if (l1ListenDisabled()) return;
     if (l1Listen.music) l1MusicStart();
     if (!l1Listen.on || !l1ListenAvailable()) return;
     var key = l1State.subject + ':' + l1State.station + ':' + l1State.cardIdx;

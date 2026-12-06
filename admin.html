@@ -1650,6 +1650,7 @@ tbody tr:hover{background:rgba(244,213,107,.10)!important}
     <div class="page" id="page-locks">
       <div class="ph"><h2><i class="fas fa-lock" style="color:var(--accent2)"></i> الإقفال والإتاحة</h2><p>افتح أو اقفل المراحل والمواد والدروس وكروت الـ Dashboard مع رسالة مخصصة</p></div>
       <div class="card" style="margin-bottom:14px"><div class="ch"><h3><i class="fas fa-th-large" style="color:var(--teal)"></i> كروت الشاشة الرئيسية</h3></div><div class="cb" id="locks-cards"></div></div>
+      <div class="card" style="margin-bottom:14px"><div class="ch"><h3><i class="fas fa-sliders" style="color:var(--accent2)"></i> المميزات</h3></div><div class="cb" id="locks-features"></div><p style="color:var(--muted);font-size:12px;margin:0 14px 12px">🔒 مقفول = الميزة متشالة عند كل اللاعبين على طول</p></div>
       <div class="card" style="margin-bottom:14px"><div class="ch"><h3><i class="fas fa-layer-group" style="color:var(--gold)"></i> المراحل (Level 1 → 5)</h3></div><div class="cb" id="locks-levels"></div></div>
       <div class="card" style="margin-bottom:14px"><div class="ch"><h3><i class="fas fa-book" style="color:var(--green)"></i> المواد</h3></div><div class="cb" id="locks-subjects"></div></div>
       <div class="card"><div class="ch"><h3><i class="fas fa-graduation-cap" style="color:var(--pink)"></i> الدروس</h3></div><div class="cb" id="locks-lessons"></div></div>
@@ -3788,7 +3789,7 @@ function renderSpiritualTab(p) {
     html+='<div class="sp-section">';
     bKeys.forEach(function(k){
       const e=bl[k];
-      html+='<div class="sp-day"><span class="sp-date">'+k+'</span><div class="sp-content">'+(e.chapter?'إصحاح '+e.chapter:'')+(e.summary?'<div style="color:var(--muted);font-size:10px;margin-top:1px">'+esc(e.summary.substring(0,70))+(e.summary.length>70?'...':'')+'</div>':'')+'</div><span>'+(e.done?'✅':'⬜')+'</span></div>';
+      html+='<div class="sp-day"><span class="sp-date">'+k+'</span><div class="sp-content">'+(e.chapter?(e.book==='matthew'?'متى ':'مرقس ')+e.chapter:'')+(e.summary?'<div style="color:var(--muted);font-size:10px;margin-top:1px">'+esc(e.summary.substring(0,70))+(e.summary.length>70?'...':'')+'</div>':'')+'</div><span>'+(e.done?'✅':'⬜')+'</span></div>';
     });
     html+='</div>';
   } else html+='<div style="color:var(--muted);font-size:12px;padding:6px 0 12px">لا توجد بيانات</div>';
@@ -4554,7 +4555,8 @@ function renderSummaryTab(p) {
     _dgi('الإيميل',esc(p.email||'—'))+
     _dgi('المستخدم','@'+esc(p.username||'—'))+
     _dgi('النوع',p.gender==='male'?'👦 ولد':p.gender==='female'?'👧 بنت':'—')+
-    _dgi('إصحاح الكتاب الحالي',p.bibleChapter||1,'var(--teal)')+
+    _dgi('إصحاح متى الحالي',p.bibleMtChapter||1,'var(--teal)')+
+    _dgi('إصحاح مرقس (قبل كده)',p.bibleChapter||1)+
     _dgi('محطة رحلة بولس',p.paulJourneyStation||'—')+
     _dgi('سلسلة الدخول اليومي',(p.loginStreak||0)+' يوم','var(--orange)')+
     _dgi('Blitz أسبوعي',(p.blitzWeeklyScore||0)+' نقطة')+
@@ -4586,7 +4588,7 @@ function renderSummaryTab(p) {
   }
 
   // ── Any unknown / extra fields not covered above ──
-  var knownKeys=new Set(['playerName','playerPhone','username','email','gender','academicYear','character','profileAvatar','currentLevel','stars','gems','xp','streak','bestStreak','totalCorrect','totalAnswered','gamesPlayed','perfectLevels','missionsCompleted','powerUps','armor','equippedArmor','equippedFrame','ownedFrames','equippedTitle','ownedTitles','theme','mapTheme','team','teamLogo','teamColor','teamLastAction','characterTiers','levelsData','stationScores','miniGameScores','watchedVideos','lessonSummaries','bibleReadingLog','devotionLog','dailyVerseLog','exerciseLog','lampData','paulJourneyData','paulJourneyStation','bibleChapter','highlightedVerses','weeklyChallengeLog','dailyLoginDate','dailySpinDate','dailyBonusSpin','todayVerseSpinDate','todayVerse','blitzWeeklyScore','blitzWeeklyKey','bossFoughtDate','loginStreak','claimedStreakRewards','redeemedRewards','missionsCompleted','level2Data','level1Data','passwordHash','_id','lastUpdated','createdAt','dailyBonusSpin','teamLastAction']);
+  var knownKeys=new Set(['playerName','playerPhone','username','email','gender','academicYear','character','profileAvatar','currentLevel','stars','gems','xp','streak','bestStreak','totalCorrect','totalAnswered','gamesPlayed','perfectLevels','missionsCompleted','powerUps','armor','equippedArmor','equippedFrame','ownedFrames','equippedTitle','ownedTitles','theme','mapTheme','team','teamLogo','teamColor','teamLastAction','characterTiers','levelsData','stationScores','miniGameScores','watchedVideos','lessonSummaries','bibleReadingLog','devotionLog','dailyVerseLog','exerciseLog','lampData','paulJourneyData','paulJourneyStation','bibleChapter','bibleMtChapter','highlightedVerses','weeklyChallengeLog','dailyLoginDate','dailySpinDate','dailyBonusSpin','todayVerseSpinDate','todayVerse','blitzWeeklyScore','blitzWeeklyKey','bossFoughtDate','loginStreak','claimedStreakRewards','redeemedRewards','missionsCompleted','level2Data','level1Data','passwordHash','_id','lastUpdated','createdAt','dailyBonusSpin','teamLastAction']);
   var extraKeys=Object.keys(p).filter(function(k){return!knownKeys.has(k);});
   if(extraKeys.length){
     var exHtml='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
@@ -4956,6 +4958,10 @@ const LOCK_CARDS = [
   { key:'card_friendsQuestions',name:'كارت "أسئلة أصحابك"',     icon:'fa-users' },
   { key:'card_social',          name:'كارت "المنشورات"',         icon:'fa-bullhorn' }
 ];
+// Player features an admin can switch off (locked = off for every player)
+const LOCK_FEATURES = [
+  { key:'feature_listen', name:'زرار «اسمع» والموسيقى في كروت التعلّم', icon:'fa-volume-high' }
+];
 const LOCK_LEVELS = [1,2,3,4,5].map(n=>({key:'level_'+n, name:'المستوى '+n}));
 const LOCK_SUBJECTS = Object.keys(SUBJECTS).map(k=>({key:'subject_'+k, name:SUBJECTS[k].icon+' '+SUBJECTS[k].name, sk:k}));
 
@@ -4981,6 +4987,7 @@ function renderLocks(){
   const cardsEl = document.getElementById('locks-cards');
   if(!cardsEl) return;
   cardsEl.innerHTML = LOCK_CARDS.map(c=>lockRowHtml(c.key, c.name, c.icon)).join('');
+  document.getElementById('locks-features').innerHTML = LOCK_FEATURES.map(f=>lockRowHtml(f.key, f.name, f.icon)).join('');
   document.getElementById('locks-levels').innerHTML = LOCK_LEVELS.map(l=>lockRowHtml(l.key, l.name, 'fa-layer-group')).join('');
   document.getElementById('locks-subjects').innerHTML = LOCK_SUBJECTS.map(s=>lockRowHtml(s.key, s.name, 'fa-book')).join('');
   // Lessons grouped by subject

@@ -66,7 +66,8 @@ const GameState = {
     bibleReadingLog: {},   // { '2026-03-26': { chapter: 3, summary: '...', done: true } }
     devotionLog: {},       // { '2026-03-26': { morning: true, night: true } }
     exerciseLog: {},       // { '2026-03-26': { daily: [...], weekly: '...' } }
-    bibleChapter: 1,        // Current chapter in Mark (1-16)
+    bibleChapter: 1,        // Current chapter in Mark (1-16), kept for history
+    bibleMtChapter: 1,      // Current chapter in Matthew (1-28), the daily reading now (BIBLE_READING)
     highlightedVerses: {},   // { 'mark_1': [0, 5, 12], ... }
     notifSeenAt: 0,
     lessonSummaries: {},      // { 'faith_0': { text: '...', image: '...', date: '...' } }
@@ -637,6 +638,7 @@ function subscribeContentLocks() {
         _locksUnsub = firebaseDb.collection('gameContent').doc('locks').onSnapshot(function(snap){
             GameState.contentLocks = (snap && snap.exists) ? (snap.data() || {}) : {};
             try { applyDashboardLockUI(); } catch(e){}
+            try { if (typeof l1ListenApplyLock === 'function') l1ListenApplyLock(); } catch(e){}
         }, function(err){ console.warn('locks snap err', err); });
     } catch(e) { console.warn('subscribeContentLocks failed', e); }
 }
@@ -1262,6 +1264,7 @@ function _cloudSaveData() {
         devotionLog: GameState.devotionLog || {},
         exerciseLog: GameState.exerciseLog || {},
         bibleChapter: GameState.bibleChapter || 1,
+        bibleMtChapter: GameState.bibleMtChapter || 1,
         highlightedVerses: GameState.highlightedVerses || {},
         lessonSummaries: GameState.lessonSummaries || {},
         watchedVideos: GameState.watchedVideos || {},
@@ -2110,7 +2113,7 @@ var PROFILE_FRAMES = {
 };
 
 var PLAYER_TITLES = {
-    bookKeeper: { name: 'حافظ الكتاب 📖',    desc: 'اقرأ 10 أصحاحات',          icon: '📖', cost: 0,  earned: function() { return (GameState.bibleChapter || 1) >= 10; } },
+    bookKeeper: { name: 'حافظ الكتاب 📖',    desc: 'اقرأ 10 أصحاحات',          icon: '📖', cost: 0,  earned: function() { return Math.max(GameState.bibleChapter || 1, GameState.bibleMtChapter || 1) >= 10; } },
     gameChamp:  { name: 'بطل الألعاب 🏆',    desc: 'أكمل 20 لعبة',             icon: '🏆', cost: 0,  earned: function() { return (GameState.gamesPlayed || 0) >= 20; } },
     faithful:   { name: 'خادم أمين 🙏',      desc: '7 أيام streak متواصل',     icon: '🙏', cost: 0,  earned: function() { return (GameState.bestStreak || 0) >= 7; } },
     warrior:    { name: 'محارب الإيمان ⚔️',  desc: 'هاجم البوس 5 مرات',        icon: '⚔️', cost: 25, earned: function() { return false; } },
@@ -9569,7 +9572,7 @@ function _infoPointsTab() {
         { i: '🎓', t: 'المستوى الثاني (الدروس)', d: 'أنهي دروس العقيدة أو الكتاب المقدس أو المهارات أو الطقس ← حتى 30 نجمة لكل درس' },
         { i: '🏅', t: 'المنافسات الجماعية', d: 'افوز في تحدي أونلاين مع أصحابك ← نجوم إضافية حسب ترتيبك' },
         { i: '🌅', t: 'التأمل اليومي (الخلوة)', d: 'صلاة الصبح أو بالليل ← 5 نجوم لكل جلسة' },
-        { i: '📖', t: 'قراءة إنجيل مرقس', d: 'أكمل أصحاح يومي وسجّل ملخصه ← نجوم ومكافآت' },
+        { i: '📖', t: 'قراءة إنجيل متى', d: 'أكمل أصحاح يومي وسجّل ملخصه ← نجوم ومكافآت' },
         { i: '💡', t: 'مهمات اللامب (الأسبوعية)', d: 'قراءة، قول الآباء، تسبحة ← 10 نقاط لكل مهمة يومية' },
         { i: '📝', t: 'مهمات خاصة', d: 'سجّل مزمور، اشرح قصة، اعمل خير ← 3-4 نجوم لكل مهمة' },
         { i: '💪', t: 'التداريب الروحية', d: 'تداريب يومية وأسبوعية ← نقاط لكل تمرين تنجزه' },
@@ -9584,7 +9587,7 @@ function _infoPointsTab() {
     html += '<div class="info-section"><h3 class="info-section-title">💎 ازاي تكسب جواهر؟</h3><div class="info-ways-grid">';
     var gWays = [
         { i: '📅', t: 'دخول يومي', d: '+5 جواهر كل يوم تفتح اللعبة' },
-        { i: '📖', t: 'إنهاء أصحاح', d: 'أكمل أصحاح من إنجيل مرقس ← 3 جواهر' },
+        { i: '📖', t: 'إنهاء أصحاح', d: 'أكمل أصحاح من إنجيل متى ← 3 جواهر' },
         { i: '🎓', t: 'المستوى الثاني', d: 'أنهي درس بنتيجة عالية ← جواهر إضافية' },
         { i: '📝', t: 'مهمات خاصة', d: 'أنهي مهمة متكاملة ← 15-25 جوهرة' },
         { i: '🎯', t: 'عجلة الحظ', d: 'فرصة للفوز بجواهر وجوائز عشوائية!' }
@@ -9766,7 +9769,7 @@ function _infoActivitiesTab() {
     var activities = [
         { i: '🎓', n: 'المستوى الثاني', d: '4 مواد: عقيدة، كتاب مقدس، مهارات الحياة، طقس — 6 دروس لكل مادة', r: 'حتى 30 ⭐ للدرس', screen: 'level2-subjects-screen' },
         { i: '⚔️', n: 'المنافسات الجماعية', d: 'تحدّي أصحابك أونلاين في Classic, Sparkle, Speed, Duel وغيرها', r: 'نجوم حسب ترتيبك', screen: 'compete-screen' },
-        { i: '📖', n: 'إنجيل مرقس اليومي', d: '16 أصحاح مع متابعة يومية، تلخيص مكتوب', r: '3 💎 لكل أصحاح', screen: 'bible-reading-screen' },
+        { i: '📖', n: 'إنجيل متى اليومي', d: '28 أصحاح مع متابعة يومية، تلخيص مكتوب', r: '3 💎 لكل أصحاح', screen: 'bible-reading-screen' },
         { i: '🕯️', n: 'الخلوة الشخصية', d: 'صلاة الصبح ومرتبة بالليل — تسجيل يومي', r: '+5 ⭐ لكل جلسة', screen: 'devotion-screen' },
         { i: '💪', n: 'التداريب الروحية', d: 'تداريب يومية (قراءة، حفظ، مساعدة) وأسبوعية (كنيسة، اعتراف، تناول)', r: '2-10 نقاط لكل تمرين', screen: 'exercises-screen' },
         { i: '💡', n: 'مهمات اللامب', d: 'قراءة + قول الآباء + تسبحة — 7 أسابيع متجددة', r: '10 نقاط لكل مهمة', screen: 'lamp-screen' },
@@ -16342,6 +16345,48 @@ var MARK_CHAPTERS = [
     { ch: 16, videoId: '_d5hX206TwI', title: 'القيامة', verses: '20 آية', summary: 'القيامة، ظهورات المسيح، الإرسالية العظمى، الصعود' }
 ];
 
+// --- Matthew's Gospel Data (28 chapters, no simplification videos yet) ---
+var MATTHEW_CHAPTERS = [
+    { ch: 1,  title: 'نسب يسوع وميلاده', verses: '25 آية', summary: 'سلسلة نسب المسيح من إبراهيم، ظهور الملاك ليوسف، ميلاد يسوع' },
+    { ch: 2,  title: 'المجوس والهروب إلى مصر', verses: '23 آية', summary: 'زيارة المجوس، هروب العائلة المقدسة إلى مصر، قتل أطفال بيت لحم، الرجوع للناصرة' },
+    { ch: 3,  title: 'يوحنا المعمدان ومعمودية يسوع', verses: '17 آية', summary: 'كرازة يوحنا بالتوبة، معمودية يسوع، صوت الآب «هذا هو ابني الحبيب»' },
+    { ch: 4,  title: 'التجربة ودعوة التلاميذ', verses: '25 آية', summary: 'تجربة إبليس في البرية، بداية الكرازة، دعوة بطرس وأندراوس ويعقوب ويوحنا' },
+    { ch: 5,  title: 'العظة على الجبل: التطويبات', verses: '48 آية', summary: 'التطويبات، أنتم ملح الأرض ونور العالم، الغضب والمصالحة، محبة الأعداء' },
+    { ch: 6,  title: 'الصدقة والصلاة والصوم في الخفاء', verses: '34 آية', summary: 'الصدقة والصلاة والصوم في الخفاء، الصلاة الربانية، لا تهتموا للغد' },
+    { ch: 7,  title: 'الباب الضيق والبيت على الصخر', verses: '29 آية', summary: 'لا تدينوا، اسألوا تعطوا، الباب الضيق، من ثمارهم تعرفونهم، البيت على الصخر' },
+    { ch: 8,  title: 'معجزات الشفاء وتهدئة العاصفة', verses: '34 آية', summary: 'شفاء الأبرص، عبد قائد المئة، حماة بطرس، تهدئة العاصفة، مجنونا كورة الجرجسيين' },
+    { ch: 9,  title: 'المفلوج ودعوة متى', verses: '38 آية', summary: 'شفاء المفلوج، دعوة متى العشار، إقامة ابنة الرئيس، نازفة الدم، شفاء أعميين' },
+    { ch: 10, title: 'إرسال الاثني عشر', verses: '42 آية', summary: 'أسماء الرسل، إرسالهم للكرازة، لا تخافوا، كأس ماء بارد لا يضيع أجره' },
+    { ch: 11, title: 'تعالوا إليّ يا جميع المتعبين', verses: '30 آية', summary: 'سؤال يوحنا من السجن، شهادة يسوع عنه، «تعالوا إليّ يا جميع المتعبين»' },
+    { ch: 12, title: 'رب السبت', verses: '50 آية', summary: 'قطف السنابل في السبت، شفاء اليد اليابسة، التجديف على الروح القدس، آية يونان' },
+    { ch: 13, title: 'أمثال الملكوت', verses: '58 آية', summary: 'الزارع، الزوان، حبة الخردل، الخميرة، الكنز المخفى، اللؤلؤة، الشبكة' },
+    { ch: 14, title: 'إشباع الخمسة آلاف والمشي على الماء', verses: '36 آية', summary: 'استشهاد يوحنا المعمدان، إشباع الجموع، المشي على الماء وبطرس' },
+    { ch: 15, title: 'المرأة الكنعانية', verses: '39 آية', summary: 'ما ينجّس الإنسان، إيمان المرأة الكنعانية، إشباع الأربعة آلاف' },
+    { ch: 16, title: 'اعتراف بطرس', verses: '28 آية', summary: 'خمير الفريسيين، «أنت هو المسيح ابن الله الحي»، إنباء بالآلام، احمل صليبك' },
+    { ch: 17, title: 'التجلي', verses: '27 آية', summary: 'التجلي على الجبل، شفاء الصبي المصروع، إيمان مثل حبة خردل، الدرهمان' },
+    { ch: 18, title: 'من هو الأعظم والغفران', verses: '35 آية', summary: 'مثل الأطفال، الخروف الضال، إن أخطأ إليك أخوك، سبعين مرة سبع مرات، العبد الذي لا يغفر' },
+    { ch: 19, title: 'الشاب الغني', verses: '30 آية', summary: 'الزواج والطلاق، مباركة الأطفال، الشاب الغني، «عند الله كل شيء مستطاع»' },
+    { ch: 20, title: 'الفعلة في الكرم', verses: '34 آية', summary: 'مثل الفعلة في الكرم، طلب أم ابني زبدي، «لم يأت ليُخدَم بل ليَخدِم»، شفاء أعميين' },
+    { ch: 21, title: 'الدخول إلى أورشليم', verses: '46 آية', summary: 'الدخول الانتصاري، تطهير الهيكل، التينة، مثل الابنين، مثل الكرامين الأردياء' },
+    { ch: 22, title: 'عرس ابن الملك والوصية العظمى', verses: '46 آية', summary: 'مثل العرس، الجزية لقيصر، القيامة، الوصية العظمى' },
+    { ch: 23, title: 'الويلات للكتبة والفريسيين', verses: '39 آية', summary: 'التحذير من الرياء، الويلات، رثاء أورشليم' },
+    { ch: 24, title: 'علامات المجيء الثاني', verses: '51 آية', summary: 'خراب الهيكل، علامات النهاية، مجيء ابن الإنسان، اسهروا' },
+    { ch: 25, title: 'العذارى والوزنات والدينونة', verses: '46 آية', summary: 'مثل العذارى العشر، مثل الوزنات، الدينونة: «بي فعلتم»' },
+    { ch: 26, title: 'العشاء الأخير وجثسيماني', verses: '75 آية', summary: 'سكب الطيب، خيانة يهوذا، العشاء الأخير، صلاة جثسيماني، القبض على يسوع، إنكار بطرس' },
+    { ch: 27, title: 'الصلب', verses: '66 آية', summary: 'المحاكمة أمام بيلاطس، باراباس، الصلب، موت يسوع، الدفن، حراسة القبر' },
+    { ch: 28, title: 'القيامة', verses: '20 آية', summary: 'القيامة، ظهور المسيح للمريمات، الإرسالية العظمى «اذهبوا وتلمذوا جميع الأمم»' }
+];
+
+// The gospel the daily reading uses. Each book keeps its own progress field, and its log entries carry `book`
+// (entries without `book` are Mark, from before Matthew). Switch back by pointing BIBLE_READING at another book.
+var BIBLE_BOOKS = {
+    mark:    { key: 'mark',    name: 'مرقس', title: 'إنجيل مار مرقس', bolls: 41, api: 'mark',    field: 'bibleChapter',   chapters: MARK_CHAPTERS },
+    matthew: { key: 'matthew', name: 'متى',  title: 'إنجيل متى',      bolls: 40, api: 'matthew', field: 'bibleMtChapter', chapters: MATTHEW_CHAPTERS }
+};
+var BIBLE_READING = BIBLE_BOOKS.matthew;
+function bibleCurrentChapter() { return GameState[BIBLE_READING.field] || 1; }
+function bibleLogIsBook(e, book) { return !!e && (e.book || 'mark') === book.key; }
+
 // --- Daily Exercises ---
 var DAILY_EXERCISES = [
     { id: 'read_bible', text: 'قرأت أصحاح من الكتاب المقدس', icon: '📖', points: 5 },
@@ -16377,19 +16422,15 @@ function renderBibleReading() {
 
     var todayKey = getTodayKey();
     var todayLog = (GameState.bibleReadingLog || {})[todayKey] || {};
-    var currentCh = GameState.bibleChapter || 1;
-    var chapter = MARK_CHAPTERS[currentCh - 1];
-
-    // Auto-load text from embedded MARK_FULL_TEXT if available
-    if (typeof MARK_FULL_TEXT !== 'undefined' && MARK_FULL_TEXT[currentCh] && (!chapter.text || chapter.text.length === 0)) {
-        chapter.text = MARK_FULL_TEXT[currentCh];
-    }
+    var book = BIBLE_READING, total = book.chapters.length;
+    var currentCh = Math.min(bibleCurrentChapter(), total);
+    var chapter = book.chapters[currentCh - 1];
 
     // Auto-fetch from API if no text loaded yet
     if (!chapter.text || chapter.text.length === 0) {
         if (!chapter._fetching) {
             chapter._fetching = true;
-            fetch('https://bolls.life/get-chapter/SVD/41/' + currentCh + '/')
+            fetch('https://bolls.life/get-chapter/SVD/' + book.bolls + '/' + currentCh + '/')
                 .then(function(res) { return res.json(); })
                 .then(function(data) {
                     if (data && Array.isArray(data) && data.length > 0) {
@@ -16404,14 +16445,14 @@ function renderBibleReading() {
 
     // Get highlighted verses for this chapter
     if (!GameState.highlightedVerses) GameState.highlightedVerses = {};
-    var chHighlights = GameState.highlightedVerses['mark_' + currentCh] || [];
+    var chHighlights = GameState.highlightedVerses[book.key + '_' + currentCh] || [];
 
     var html = '';
 
     // Progress bar
     html += '<div class="bible-progress-section">';
-    html += '<div class="bible-progress-bar"><div class="bible-progress-fill" style="width:' + (currentCh / 16 * 100) + '%"></div></div>';
-    html += '<p class="bible-progress-text">الأصحاح ' + currentCh + ' من 16</p>';
+    html += '<div class="bible-progress-bar"><div class="bible-progress-fill" style="width:' + (currentCh / total * 100) + '%"></div></div>';
+    html += '<p class="bible-progress-text">' + book.title + ' • الأصحاح ' + currentCh + ' من ' + total + '</p>';
     html += '</div>';
 
     // Today's chapter card
@@ -16468,7 +16509,7 @@ function renderBibleReading() {
         // Fallback: fetch from API or show placeholder
         html += '<div class="bible-full-text">';
         html += '<div class="bible-fetch-section">';
-        html += '<button class="btn btn-secondary" onclick="fetchMarkChapter(' + currentCh + ')" style="width:100%">';
+        html += '<button class="btn btn-secondary" onclick="fetchBibleChapter(' + currentCh + ')" style="width:100%">';
         html += '<span><i class="fas fa-download"></i> تحميل نص الأصحاح</span></button>';
         html += '</div>';
         html += '</div>';
@@ -16497,11 +16538,12 @@ function renderBibleReading() {
     // Chapter list
     html += '<h4 class="bible-chapters-title"><i class="fas fa-list"></i> كل الأصحاحات</h4>';
     html += '<div class="bible-chapters-grid">';
-    for (var i = 0; i < MARK_CHAPTERS.length; i++) {
-        var mc = MARK_CHAPTERS[i];
+    for (var i = 0; i < book.chapters.length; i++) {
+        var mc = book.chapters[i];
         var isDone = false;
         Object.keys(GameState.bibleReadingLog || {}).forEach(function(key) {
-            if (GameState.bibleReadingLog[key].chapter === mc.ch && GameState.bibleReadingLog[key].done) {
+            var e = GameState.bibleReadingLog[key];
+            if (bibleLogIsBook(e, book) && e.chapter === mc.ch && e.done) {
                 isDone = true;
             }
         });
@@ -16518,7 +16560,7 @@ function renderBibleReading() {
 }
 
 function navigateBibleChapter(ch) {
-    GameState.bibleChapter = ch;
+    GameState[BIBLE_READING.field] = ch;
     renderBibleReading();
     // Scroll to top
     var body = document.getElementById('bible-reading-body');
@@ -16527,7 +16569,7 @@ function navigateBibleChapter(ch) {
 
 function toggleVerseHighlight(ch, vIdx) {
     if (!GameState.highlightedVerses) GameState.highlightedVerses = {};
-    var key = 'mark_' + ch;
+    var key = BIBLE_READING.key + '_' + ch;
     if (!GameState.highlightedVerses[key]) GameState.highlightedVerses[key] = [];
 
     var arr = GameState.highlightedVerses[key];
@@ -16545,20 +16587,16 @@ function toggleVerseHighlight(ch, vIdx) {
 }
 
 function shareBibleVerse(ch, vIdx) {
-    var chapter = MARK_CHAPTERS[ch - 1];
-    // Try loading from embedded text if not already loaded
-    if (chapter && (!chapter.text || !chapter.text[vIdx]) && typeof MARK_FULL_TEXT !== 'undefined' && MARK_FULL_TEXT[ch]) {
-        chapter.text = MARK_FULL_TEXT[ch];
-    }
+    var chapter = BIBLE_READING.chapters[ch - 1];
     if (!chapter || !chapter.text || !chapter.text[vIdx]) {
         showToast('مفيش نص للآية دي', 'warning');
         return;
     }
-    var verseText = '"' + chapter.text[vIdx] + '" (مرقس ' + ch + ':' + (vIdx + 1) + ')';
+    var verseText = '"' + chapter.text[vIdx] + '" (' + BIBLE_READING.name + ' ' + ch + ':' + (vIdx + 1) + ')';
 
     if (navigator.share) {
         navigator.share({
-            title: 'آية من إنجيل مار مرقس',
+            title: 'آية من ' + BIBLE_READING.title,
             text: verseText
         }).catch(function() {});
     } else {
@@ -16586,23 +16624,15 @@ function handleBibleImage(event) {
     reader.readAsDataURL(file);
 }
 
-function fetchMarkChapter(ch) {
-    // Load from embedded MARK_FULL_TEXT if available
-    if (typeof MARK_FULL_TEXT !== 'undefined' && MARK_FULL_TEXT[ch]) {
-        var chapter = MARK_CHAPTERS[ch - 1];
-        chapter.text = MARK_FULL_TEXT[ch];
-        renderBibleReading();
-        showToast('تم تحميل الأصحاح! 📖', 'success');
-        return;
-    }
-
-    // Fallback: fetch from bolls.life free API (no CORS issues)
+function fetchBibleChapter(ch) {
+    var book = BIBLE_READING;
+    // bolls.life free API (no CORS issues), Smith-Van Dyke
     showToast('جاري تحميل الأصحاح...', 'info');
-    fetch('https://bolls.life/get-chapter/SVD/41/' + ch + '/')
+    fetch('https://bolls.life/get-chapter/SVD/' + book.bolls + '/' + ch + '/')
         .then(function(res) { return res.json(); })
         .then(function(data) {
             if (data && Array.isArray(data) && data.length > 0) {
-                var chapter = MARK_CHAPTERS[ch - 1];
+                var chapter = book.chapters[ch - 1];
                 chapter.text = data.map(function(v) { return v.text.replace(/<[^>]*>/g, '').trim(); });
                 renderBibleReading();
                 showToast('تم تحميل الأصحاح! 📖', 'success');
@@ -16612,11 +16642,11 @@ function fetchMarkChapter(ch) {
         })
         .catch(function(err) {
             // Try alternative API
-            fetch('https://bible-api.com/mark+' + ch + '?translation=svd')
+            fetch('https://bible-api.com/' + book.api + '+' + ch + '?translation=svd')
                 .then(function(res) { return res.json(); })
                 .then(function(data2) {
                     if (data2 && data2.verses) {
-                        var chapter = MARK_CHAPTERS[ch - 1];
+                        var chapter = book.chapters[ch - 1];
                         chapter.text = data2.verses.map(function(v) { return v.text.trim(); });
                         renderBibleReading();
                         showToast('تم تحميل الأصحاح! 📖', 'success');
@@ -16647,7 +16677,8 @@ function completeBibleReading() {
 
     if (!GameState.bibleReadingLog) GameState.bibleReadingLog = {};
     GameState.bibleReadingLog[todayKey] = {
-        chapter: GameState.bibleChapter,
+        book: BIBLE_READING.key,
+        chapter: bibleCurrentChapter(),
         summary: summary,
         image: window._bibleImageData || null,
         done: true,
@@ -16660,8 +16691,8 @@ function completeBibleReading() {
     GameState.stars += 10;
 
     // Advance to next chapter
-    if (GameState.bibleChapter < 16) {
-        GameState.bibleChapter++;
+    if (bibleCurrentChapter() < BIBLE_READING.chapters.length) {
+        GameState[BIBLE_READING.field] = bibleCurrentChapter() + 1;
     }
 
     saveToCloud();
@@ -16872,7 +16903,7 @@ function updateSpiritualBadges() {
             var bibleToday = (GameState.bibleReadingLog || {})[todayKey];
             el.innerHTML = bibleToday && bibleToday.done ?
                 '<i class="fas fa-check-circle"></i> تم' :
-                'الأصحاح ' + (GameState.bibleChapter || 1);
+                'الأصحاح ' + bibleCurrentChapter();
             el.className = 'spiritual-card-streak' + (bibleToday && bibleToday.done ? ' done' : '');
         }
     });

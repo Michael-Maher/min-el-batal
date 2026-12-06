@@ -66,5 +66,14 @@ test('a voice that ends a long sentence at once counts as silent', function () {
     assert.strictEqual(ctx.l1ListenSilent(long, Date.now() - 6000), false);
     assert.strictEqual(ctx.l1ListenSilent('قصير.', Date.now() - 10), false, 'short chunks are never judged');
 });
+test('the admin switch hides the buttons and keeps cards silent', function () {
+    ctx.l1Listen.voice = { lang: 'ar-EG', name: 'test' };
+    ctx.isContentLocked = function (k) { return k === 'feature_listen'; };
+    assert.strictEqual(ctx.l1ListenButtonsHtml(), '');
+    assert.strictEqual(ctx.l1ListenDisabled(), true);
+    ctx.isContentLocked = function () { return false; };
+    assert.ok(ctx.l1ListenButtonsHtml().indexOf('l1-listen-btn') > 0);
+    delete ctx.isContentLocked;
+});
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

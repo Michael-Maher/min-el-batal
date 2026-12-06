@@ -20,3 +20,6 @@ account and key, bigger download, re-record on each edit; (3) servants record �
   station change.
 
 **Non-goals:** reading inside games, auto-advance, recorded voices, admin settings.
+
+**Admin switch (added 2026-12-06):** admin «الإقفال والإتاحة» → «المميزات» → `feature_listen` in `gameContent/locks`.
+Locked = the 🔊 and 🎵 buttons are hidden for every player and anything playing stops (live, via `subscribeContentLocks`).

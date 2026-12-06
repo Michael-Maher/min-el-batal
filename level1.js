@@ -690,6 +690,7 @@ function l1StartStation(n) {
 
 function l1BackToMap() {
     l1StopGame();
+    if (typeof l1ListenStop === 'function') l1ListenStop(true);
     showScreen('l1-map-screen');
     enterMapLandscape();
 }
@@ -702,6 +703,7 @@ function l1SetTab(tab) {
         return;
     }
     l1StopGame();
+    if (typeof l1ListenStop === 'function') l1ListenStop(tab !== 'learn');
     l1State.tab = tab;
     renderL1Lesson();
 }
@@ -770,7 +772,8 @@ function l1RenderLearn(body) {
     var answered = !isCheck || l1State.checks.hasOwnProperty(i);
     h += '<div class="l1-card-nav">';
     h += '<button class="l1-nav-btn" onclick="l1CardGo(-1)"' + (i === 0 ? ' disabled' : '') + '><i class="fas fa-arrow-right"></i></button>';
-    h += '<span class="l1-card-count">' + (i + 1) + ' / ' + cards.length + '</span>';
+    var listenBtns = typeof l1ListenButtonsHtml === 'function' ? l1ListenButtonsHtml() : '';
+    h += '<span class="l1-card-mid"><span class="l1-listen-slot">' + listenBtns + '</span><span class="l1-card-count">' + (i + 1) + ' / ' + cards.length + '</span></span>';
     if (i < cards.length - 1) {
         h += '<button class="l1-nav-btn primary" id="l1-next-btn" onclick="l1CardGo(1)"' + (answered ? '' : ' disabled') + '><i class="fas fa-arrow-left"></i></button>';
     } else {
@@ -781,6 +784,7 @@ function l1RenderLearn(body) {
     body.innerHTML = h;
     l1MarkSeen(i);
     l1BindSwipe(document.getElementById('l1-card-stage'), function(dir) { l1CardGo(dir); });
+    if (typeof l1ListenOnCard === 'function') l1ListenOnCard();
 
     // Optional admin-configured videos / extra content
     if (typeof loadLearnTabConfig === 'function') {

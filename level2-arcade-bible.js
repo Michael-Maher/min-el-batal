@@ -1855,6 +1855,7 @@
     L1_ARCADE.resistFlee = function (host, data, api) {
         data = data || {};
         var TL = strList(data.temptations), BL = strList(data.brothers);
+        var UI = data.ui || {}; // optional text overrides when another lesson reuses this game
         if (!TL.length) TL = ['…'];
         var PH = [{ nt: 6, nb: 0, gap: 3.4, sp: 0.11, both: false }, { nt: 8, nb: 0, gap: 2.7, sp: 0.135, both: true }, { nt: 7, nb: BL.length ? 4 : 0, gap: 2.5, sp: 0.14, both: true }];
         var NT = PH[0].nt + PH[1].nt + PH[2].nt, NB = PH[2].nb;
@@ -1919,7 +1920,7 @@
         function judge(k, e) {
             var g = S.g;
             e.st = 'judged'; e.t = 0;
-            if (k.loseLife(e.x, g.gy - g.ph * 1.15, 'متدينش!') <= 0) k.finish({ lose: true, title: 'ولا يهمك… قاوم إبليس واتضع قدام ربنا، جرّب تاني', finaleT: 1.2 });
+            if (k.loseLife(e.x, g.gy - g.ph * 1.15, plain(UI.spare || 'متدينش!')) <= 0) k.finish({ lose: true, title: plain(UI.lose || 'ولا يهمك… قاوم إبليس واتضع قدام ربنا، جرّب تاني'), finaleT: 1.2 });
         }
         function nearest() {
             var g = S.g, best = null, bd = 1e9;
@@ -1952,7 +1953,7 @@
                         e.walk += dt * 7;
                         if (e.kind === 'b') {
                             e.x += g.W * 0.1 * dt;
-                            if (!e.passed && e.x > g.yx + g.W * 0.07) { e.passed = true; k.hit(5, g.yx, g.gy - g.ph * 1.2, { text: '🙏 صلّيت له ' }); }
+                            if (!e.passed && e.x > g.yx + g.W * 0.07) { e.passed = true; k.hit(5, g.yx, g.gy - g.ph * 1.2, { text: plain(UI.passed || '🙏 صلّيت له ') }); }
                             if (e.x > g.W + 70) S.ents.splice(i, 1);
                         } else {
                             e.x += -e.side * sp * dt;

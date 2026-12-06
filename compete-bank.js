@@ -2,7 +2,7 @@
 // COMPETE BANK — one question bank for group games, built from every subject.
 // Loaded after level1.js. Sources:
 //   - faith, ritual: LEVEL2_SUBJECTS lessons (old Level 2 engine, schedule-gated)
-//   - l2_bible, l2_life, l1_bible, l1_service: subject engine data (LEVEL1_SUBJECTS)
+//   - l2_bible, l2_life, l1_bible, l1_service, l1_behavior: subject engine data (LEVEL1_SUBJECTS)
 //     check cards, arcade questions, and lesson games turned into questions:
 //     swipe -> "يخص مين؟", clues -> "مين أنا؟", scenario -> "موقف", fillVerse -> "كمّل الآية",
 //     memory / connect pairs -> "إيه اللي مع ...؟", timeline -> "أنهي جه الأول؟"
@@ -16,7 +16,8 @@ var COMPETE_SUBJECTS = [
     { key: 'l2_life',    label: '🌟 مهارات الحياة والقيادة', short: 'مهارات الحياة', color: '#f39c12', level: 2 },
     { key: 'ritual',     label: '⛪ طقس',                 short: 'طقس',           color: '#9b59b6', level: 2 },
     { key: 'l1_bible',   label: '📜 كتاب مقدس (م١)',       short: 'كتاب مقدس م١',  color: '#d4a24c', level: 1 },
-    { key: 'l1_service', label: '🤲 الخدمة (م١)',          short: 'الخدمة',        color: '#2f9e8f', level: 1 }
+    { key: 'l1_service', label: '🤲 الخدمة (م١)',          short: 'الخدمة',        color: '#2f9e8f', level: 1 },
+    { key: 'l1_behavior', label: '🌱 سلوكيات (م١)',        short: 'سلوكيات',       color: '#7a9e3a', level: 1 }
 ];
 
 // Question kinds each room mode draws from

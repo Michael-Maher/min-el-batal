@@ -17,7 +17,7 @@ var ctx = {
     saveToLocalStorage: function () {}
 };
 vm.createContext(ctx);
-['level1-bible-data.js', 'level1-service-data.js', 'level2-life-data.js', 'level2-bible-data.js', 'level1.js'].forEach(function (f) {
+['level1-bible-data.js', 'level1-service-data.js', 'level1-behavior-data.js', 'level2-life-data.js', 'level2-bible-data.js', 'level1.js'].forEach(function (f) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
 });
 
@@ -76,14 +76,8 @@ test('word search accepts a duplicate copy of an unfound word', function () {
     assert.strictEqual(ctx.l1WsSpellMatch(grid, placed, copy, { 0: true }), -1);
     assert.strictEqual(ctx.l1WsSpellMatch(grid, placed, [[1, 0], [1, 1], [1, 2], [1, 3]], {}), -1);
 });
-test('life keeps the old caps', function () {
-    withSubject('l2_life', function () {
-        assert.strictEqual(ctx.l1BucketMax('games'), 140);
-        assert.strictEqual(ctx.l1MaxTotal(), 200);
-    });
-});
-test('bible subjects use 250 / 310', function () {
-    ['l1_bible', 'l2_bible'].forEach(function (k) {
+test('bible and life subjects use 250 / 310', function () {
+    ['l1_bible', 'l2_bible', 'l2_life'].forEach(function (k) {
         withSubject(k, function () {
             assert.strictEqual(ctx.l1BucketMax('games'), 250, k);
             assert.strictEqual(ctx.l1BucketMax('learnRead'), 20, k);
@@ -347,6 +341,72 @@ function checkBibleSubject(key) {
 }
 checkBibleSubject('l1_bible');
 checkBibleSubject('l2_bible');
+checkBibleSubject('l2_life');
+checkBibleSubject('l1_behavior');
+
+/* -------- behaviour: every DOM game's data is well formed -------- */
+(function () {
+    var sub = ctx.LEVEL1_SUBJECTS.l1_behavior;
+    test('l1_behavior is registered with 6 stations, map positions and routes', function () {
+        assert.ok(sub, 'L1_BEHAVIOR missing');
+        assert.strictEqual(sub.stations.length, 6);
+        assert.strictEqual(ctx.L1_MAP_POSITIONS.l1_behavior.length, 6);
+        assert.strictEqual(ctx.L1_ROUTES.l1_behavior.length, 5);
+        assert.ok(ctx.L1_SUBJECT_LIST.some(function (x) { return x.key === 'l1_behavior'; }));
+    });
+    function words(t) { return t.replace(/[^ء-ي\s]/g, '').trim().split(/\s+/); }
+    sub.stations.forEach(function (st, n) {
+        var where = 'l1_behavior station ' + n;
+        test(where + ': cards', function () {
+            assert.ok(st.title && st.subtitle && st.verse && st.verse.text && st.verse.ref, 'header');
+            var checks = 0;
+            st.cards.forEach(function (c, i) {
+                if (c.type === 'check') {
+                    checks++;
+                    assert.ok(c.options.length === 4 && c.correct >= 0 && c.correct < 4 && c.explain, 'check #' + i);
+                    assert.strictEqual(new Set(c.options).size, 4, 'dup options card #' + i);
+                }
+                if (c.type === 'image') assert.ok(fs.existsSync(path.join(ROOT, c.src)), 'missing image ' + c.src);
+            });
+            assert.ok(checks >= 4, 'checks ' + checks);
+        });
+        st.games.forEach(function (g) {
+            var d = g.data;
+            test(where + ' ' + g.id + ': data', function () {
+                assert.ok(g.title && g.desc && g.icon && (g.type === 'arcade' || d.prompt), 'title/desc/icon/prompt');
+                if (g.type === 'scenario') {
+                    assert.ok(d.rounds.length >= d.pick, 'rounds');
+                    d.rounds.forEach(function (r, i) {
+                        assert.strictEqual(r.options.filter(function (o) { return o.good; }).length, 1, 'one good option, round ' + i);
+                        r.options.forEach(function (o) { assert.ok(o.t && o.why, 'option text/why round ' + i); });
+                    });
+                } else if (g.type === 'swipe') {
+                    assert.ok(d.items.length >= d.pick, 'items');
+                    [0, 1].forEach(function (b) { assert.ok(d.items.filter(function (x) { return x.bin === b; }).length >= 6, 'bin ' + b); });
+                } else if (g.type === 'fillVerse') {
+                    d.verses.forEach(function (v) {
+                        var w = words(v.text);
+                        v.missing.forEach(function (m) { assert.ok(w.indexOf(m) >= 0, 'missing word not in verse: ' + m + ' ' + v.ref); });
+                        assert.ok(!TASHKEEL.test(v.text), 'tashkeel ' + v.ref);
+                    });
+                } else if (g.type === 'decode') {
+                    d.verses.forEach(function (v) { assert.ok(v.ref && !TASHKEEL.test(v.text), 'decode ' + v.ref); });
+                } else if (g.type === 'memory' || g.type === 'connect') {
+                    assert.ok(d.pairs.length >= d.pick, 'pairs');
+                    assert.strictEqual(new Set(d.pairs.map(function (p) { return p[1]; })).size, d.pairs.length, 'duplicate right side');
+                } else if (g.type === 'clues') {
+                    d.rounds.forEach(function (r) { assert.ok(r.options.indexOf(r.answer) >= 0 && r.clues.length >= 3, 'clues ' + r.answer); });
+                } else if (g.type === 'timeline') {
+                    assert.ok(d.items.length >= d.pick, 'timeline items');
+                } else if (g.type === 'tree') {
+                    var leaves = 0;
+                    (function walk(nd) { leaves++; (nd.children || []).forEach(walk); })(d.root);
+                    assert.ok(d.hide < leaves, 'tree hide');
+                }
+            });
+        });
+    });
+})();
 
 /* -------- wordSearch: longest words first -------- */
 test('l1WsBuild places an 8-letter word plus 5 others in 8x8 for 300 seeds', function () {
@@ -361,5 +421,46 @@ test('l1WsBuild places an 8-letter word plus 5 others in 8x8 for 300 seeds', fun
 
 /* ---------------- report ---------------- */
 // (later tasks insert more test blocks above this line)
+
+/* -------- life: every station has 2 arcades that exist in L1_ARCADE -------- */
+(function () {
+    var actx = { console: console, Math: Math, JSON: JSON, Date: Date, window: {}, navigator: {},
+        document: { hidden: false, createElement: function () { return { getContext: function () { return null; }, style: {} }; }, addEventListener: function () {} },
+        matchMedia: function () { return { matches: false }; } };
+    actx.window = actx;
+    vm.createContext(actx);
+    ['level1-arcade.js', 'level2-arcade-life.js', 'level2-arcade-life-extra.js', 'level2-arcade-bible.js', 'level1-arcade-behavior.js'].forEach(function (f) {
+        if (!fs.existsSync(path.join(ROOT, f))) return;
+        vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), actx, { filename: f });
+    });
+    ctx.LEVEL1_SUBJECTS.l2_life.stations.forEach(function (st, n) {
+        test('l2_life station ' + n + ': 7 games, 2 arcades registered', function () {
+            assert.strictEqual(st.games.length, 7);
+            var arc = st.games.filter(function (g) { return g.type === 'arcade'; });
+            assert.strictEqual(arc.length, 2);
+            arc.forEach(function (g) {
+                assert.strictEqual(typeof vm.runInContext('L1_ARCADE', actx)[g.arcade], 'function', 'missing arcade ' + g.arcade);
+                var qs = g.data.questions;
+                assert.ok(qs.length >= 4, 'questions ' + g.id);
+                qs.forEach(function (q, i) { assert.ok(q.options.length === 4 && q.correct >= 0 && q.correct < 4 && q.explain, g.id + ' q#' + i); });
+            });
+        });
+    });
+    ctx.LEVEL1_SUBJECTS.l1_behavior.stations.forEach(function (st, n) {
+        test('l1_behavior station ' + n + ': 7 games, arcades registered', function () {
+            assert.strictEqual(st.games.length, 7);
+            var arc = st.games.filter(function (g) { return g.type === 'arcade'; });
+            assert.ok(arc.length >= 1 && arc.length <= 2, 'arcades ' + arc.length);
+            arc.forEach(function (g) {
+                assert.strictEqual(typeof vm.runInContext('L1_ARCADE', actx)[g.arcade], 'function', 'missing arcade ' + g.arcade);
+                assert.ok(g.data.intro && g.data.outro && g.data.phases && g.data.phases.length === 3, 'intro/outro/phases ' + g.id);
+                var qs = g.data.questions;
+                assert.ok(qs.length >= 4, 'questions ' + g.id);
+                qs.forEach(function (q, i) { assert.ok(q.options.length === 4 && q.correct >= 0 && q.correct < 4 && q.explain, g.id + ' q#' + i); });
+            });
+        });
+    });
+})();
+
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -2024,6 +2024,7 @@ tbody tr:hover{background:rgba(244,213,107,.10)!important}
               <option value="l2_life">مهارات الحياة 🌟</option>
               <option value="l1_bible">كتاب مقدس — م١ 📜</option>
               <option value="l1_service">الخدمة — م١ 🤲</option>
+              <option value="l1_behavior">سلوكيات — م١ 🌱</option>
               <option value="ritual">طقس ⛪</option>
             </select>
           </div>
@@ -2664,7 +2665,7 @@ function levelOf(p){
 }
 function lvlBadge(p){ const l=levelOf(p); return `<span class="badge" style="background:${l===2?'rgba(139,92,246,.18);color:#7c3aed':'rgba(20,184,166,.18);color:#0f766e'}">${LVL[l]}</span>`; }
 const RICO = {trip_discount:'✈️',surprise_box:'🎁',conf_discount:'🏕️',cash_prize:'💵',phone_case:'📱'};
-const SUBJECTS={faith:{name:'عقيدة ولاهوت',icon:'✝️',color:'#e74c3c',lessons:['التثليث والتوحيد','التجسد الإلهي','الفداء والصليب','القيامة والمجيء الثاني','المعمودية والميرون','التوبة والاعتراف']},l2_bible:{name:'كتاب مقدس',icon:'📖',color:'#3b82f6',level:2,newEngine:true,scoring:{games:250,max:310},lessons:['بانوراما الأسفار القانونية الثانية','طرق دراسة الكتاب المقدس','مقدمة رسائل الجامعة','يعقوب — الإصحاح الأول','يعقوب — الإصحاح الثاني','يعقوب — الإصحاح الثالث','يعقوب — الإصحاح الرابع','يعقوب — الإصحاح الخامس']},l2_life:{name:'مهارات الحياة والقيادة',icon:'🌟',color:'#f39c12',level:2,newEngine:true,lessons:['أنواع الشخصيات','اقبل نفسك وشخصيتك','التخطيط والرؤية والأهداف','تنظيم الوقت','تحمل المسؤولية','حل المشكلات واتخاذ القرارات']},ritual:{name:'طقس',icon:'⛪',color:'#8b5cf6',lessons:['القداس الإلهي','المعمودية والميرون','الصوم والصلاة','الأعياد السيدية','التسبحة والألحان','الكنيسة من الداخل']},l1_bible:{name:'كتاب مقدس — م١',icon:'📜',color:'#d4a24c',level:1,newEngine:true,scoring:{games:250,max:310},lessons:['مقدمة: الكتاب المقدس','عصر الخليقة','عصر الآباء البطاركة','عصر الخروج','عصر القضاة','عصر المملكة']},l1_service:{name:'الخدمة — م١',icon:'🤲',color:'#2f9e8f',level:1,newEngine:true,lessons:['يعني إيه خدمة؟','الخدمة محبة لربنا وللناس','الخدمة اتضاع ووداعة','الخدمة بذل وعطاء','الخدمة ملهاش مكان ولا وقت محدد','بركات الخدمة الحقيقية']}};
+const SUBJECTS={faith:{name:'عقيدة ولاهوت',icon:'✝️',color:'#e74c3c',lessons:['التثليث والتوحيد','التجسد الإلهي','الفداء والصليب','القيامة والمجيء الثاني','المعمودية والميرون','التوبة والاعتراف']},l2_bible:{name:'كتاب مقدس',icon:'📖',color:'#3b82f6',level:2,newEngine:true,scoring:{games:250,max:310},lessons:['بانوراما الأسفار القانونية الثانية','طرق دراسة الكتاب المقدس','مقدمة رسائل الجامعة','يعقوب — الإصحاح الأول','يعقوب — الإصحاح الثاني','يعقوب — الإصحاح الثالث','يعقوب — الإصحاح الرابع','يعقوب — الإصحاح الخامس']},l2_life:{name:'مهارات الحياة والقيادة',icon:'🌟',color:'#f39c12',level:2,newEngine:true,scoring:{games:250,max:310},lessons:['أنواع الشخصيات','اقبل نفسك وشخصيتك','التخطيط والرؤية والأهداف','تنظيم الوقت','تحمل المسؤولية','حل المشكلات واتخاذ القرارات']},ritual:{name:'طقس',icon:'⛪',color:'#8b5cf6',lessons:['القداس الإلهي','المعمودية والميرون','الصوم والصلاة','الأعياد السيدية','التسبحة والألحان','الكنيسة من الداخل']},l1_bible:{name:'كتاب مقدس — م١',icon:'📜',color:'#d4a24c',level:1,newEngine:true,scoring:{games:250,max:310},lessons:['مقدمة: الكتاب المقدس','عصر الخليقة','عصر الآباء البطاركة','عصر الخروج','عصر القضاة','عصر المملكة']},l1_service:{name:'الخدمة — م١',icon:'🤲',color:'#2f9e8f',level:1,newEngine:true,lessons:['يعني إيه خدمة؟','الخدمة محبة لربنا وللناس','الخدمة اتضاع ووداعة','الخدمة بذل وعطاء','الخدمة ملهاش مكان ولا وقت محدد','بركات الخدمة الحقيقية']},l1_behavior:{name:'سلوكيات — م١',icon:'🌱',color:'#7a9e3a',level:1,newEngine:true,scoring:{games:250,max:310},lessons:['المشاعر','الكلام','الأمانة','الغفران','الإرادة','نور العالم وملح الأرض']}};
 
 // ════════════════════════════════
 //  PASSWORD HASH
@@ -4608,8 +4609,8 @@ function renderSummaryTab(p) {
 }
 
 function renderLessonSummariesTab(p) {
-  var subKeys=['l1_bible','l1_service','faith','l2_bible','l2_life','ritual'];
-  var subColors={l1_bible:'#d4a24c',l1_service:'#2f9e8f',faith:'#e74c3c',l2_bible:'#3b82f6',l2_life:'#f39c12',ritual:'#8b5cf6'};
+  var subKeys=['l1_bible','l1_service','l1_behavior','faith','l2_bible','l2_life','ritual'];
+  var subColors={l1_bible:'#d4a24c',l1_service:'#2f9e8f',l1_behavior:'#7a9e3a',faith:'#e74c3c',l2_bible:'#3b82f6',l2_life:'#f39c12',ritual:'#8b5cf6'};
   var ls=p.lessonSummaries||{};
   var lsKeys=Object.keys(ls);
   if(!lsKeys.length){
@@ -9226,7 +9227,7 @@ var adminMe = null;
 // ════════════════════════════════════════════════
 //  LEARN TAB CONFIG ADMIN
 // ════════════════════════════════════════════════
-const LCFG_SUBJECT_NAMES = { faith:'عقيدة ولاهوت', l2_bible:'كتاب مقدس', l2_life:'مهارات الحياة', ritual:'طقس', l1_bible:'كتاب مقدس — م١', l1_service:'الخدمة — م١' };
+const LCFG_SUBJECT_NAMES = { faith:'عقيدة ولاهوت', l2_bible:'كتاب مقدس', l2_life:'مهارات الحياة', ritual:'طقس', l1_bible:'كتاب مقدس — م١', l1_service:'الخدمة — م١', l1_behavior:'سلوكيات — م١' };
 const LCFG_MAX_VIDEOS = 5;
 
 function lcfgKey() {

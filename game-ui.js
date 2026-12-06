@@ -485,8 +485,8 @@ var GameUI = (function () {
     // Hub
     // ============================================================
     // ---------- "كمّل رحلتك": the subject the player is in the middle of ----------
-    var CONTINUE_ART = { l1_bible: 'card-l1', l1_service: 'card-faith', l2_life: 'card-life', l2_bible: 'card-james' };
-    var CONTINUE_HERO = { l1_bible: 'david', l1_service: 'verina', l2_life: 'philomena', l2_bible: 'paul' };
+    var CONTINUE_ART = { l1_bible: 'card-l1', l1_service: 'card-faith', l1_behavior: 'card-l1', l2_life: 'card-life', l2_bible: 'card-james' };
+    var CONTINUE_HERO = { l1_bible: 'david', l1_service: 'verina', l1_behavior: 'george', l2_life: 'philomena', l2_bible: 'paul' };
     var continueKey = null;
     function pickSubject() {
         if (typeof LEVEL1_SUBJECTS === 'undefined' || typeof l1SubjectProgress !== 'function') return null;
@@ -674,7 +674,7 @@ var GameUI = (function () {
     // ============================================================
     // تقدّمي: player profile page (replaces the plain dashboard markup)
     // ============================================================
-    var JOURNEY_ART = { l1_bible: 'card-l1', l1_service: 'card-faith', l2_life: 'card-life', l2_bible: 'card-james', faith: 'card-faith', ritual: 'card-faith' };
+    var JOURNEY_ART = { l1_bible: 'card-l1', l1_service: 'card-faith', l1_behavior: 'card-l1', l2_life: 'card-life', l2_bible: 'card-james', faith: 'card-faith', ritual: 'card-faith' };
     function renderProfile() {
         var box = $('progress-dashboard-body');
         if (!box) return;

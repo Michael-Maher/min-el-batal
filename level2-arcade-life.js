@@ -1449,6 +1449,7 @@
         var wars = (data.wars || []).filter(function (w) { return w && w.war && w.right; }).slice(0, 4).map(function (w) { return { war: plain(w.war), quote: plain(w.quote || ''), right: plain(w.right), wrong: strList(w.wrong) }; });
         if (!s1.length) s1 = ['…'];
         if (!s2.length) s2 = s1.slice();
+        var UI = data.ui || {}; // optional text overrides when another lesson reuses this game
         var PH = [{ T: 7.5, amp: 0 }, { T: 7, amp: 0.035 }, { T: 7, amp: 0.05 }];
         var NCOL = s1.length + s2.length + (wars.length || 1);
         var S = { ph: -1, cols: [], ci: 0, col: null, hop: 0, scroll: 0, active: false, id: 0, py: 0, fromY: 0, toY: 0, bank: 0, bonusT: 0, sunk: [], flow: 0 };
@@ -1522,7 +1523,7 @@
             st.st = 'sunk'; st.t = 0; col.hinted = true;
             k.emit(S.g.nx, stoneY(st), 16, { colors: ['#bfe8ff', '#5fb3d9', '#fff'], grav: 300 });
             k.sfx('splash');
-            if (k.loseLife(S.g.nx, stoneY(st) - 30, 'مش دي الخطوة') <= 0) k.finish({ lose: true, title: 'ولا يهمك… صلّي وفكّر خطوة خطوة وجرّب تاني', finaleT: 1.2 });
+            if (k.loseLife(S.g.nx, stoneY(st) - 30, plain(UI.wrong || 'مش دي الخطوة')) <= 0) k.finish({ lose: true, title: plain(UI.lose || 'ولا يهمك… صلّي وفكّر خطوة خطوة وجرّب تاني'), finaleT: 1.2 });
         }
         function nextCol(k) {
             S.ci++;
@@ -1530,7 +1531,7 @@
             if (S.ci >= S.cols.length) {
                 S.col = null; S.bank = 1; S.active = false;
                 k.glyphBurst(S.g.px, S.py - S.g.ph, 5);
-                if (S.ph >= 2) { k.finish({ title: 'وصلت للقرار الصح! 🧭', finaleT: 2.4 }); return; }
+                if (S.ph >= 2) { k.finish({ title: plain(UI.win || 'وصلت للقرار الصح! 🧭'), finaleT: 2.4 }); return; }
                 var n2 = S.ph + 1;
                 k.after(1, function () { k.checkpoint(function () { startPhase(k, n2); }); });
                 return;
@@ -1545,7 +1546,7 @@
         }
 
         var k = createCore(host, data, api, {
-            title: 'طريق القرار', icon: '🧭',
+            title: plain(UI.title || 'طريق القرار'), icon: '🧭',
             howto: { kind: 'tap', text: 'قدامك ٣ حجارة في النهر: اضغط على الحجر اللي عليه الخطوة الجاية الصح عشان تنط عليه، قبل ما الحجارة تغطس!' },
             comboStep: 4, maxMult: 3, pad: [146.8, 220], lives: 3, factY: 0.12,
             rawMax: function (k) { return perfectSeq(k, rep(NCOL, 10)) + 2 * k.askBonus; },
@@ -1568,7 +1569,7 @@
                         k.sfx('splash');
                         for (i = 0; i < col.stones.length; i++) if (col.stones[i].st === 'on' && !col.stones[i].ok) { col.stones[i].st = 'sunk'; col.stones[i].t = 0; }
                         k.pop(g.nx, g.H * 0.3, plain(col.c.right), C.goldL, 16);
-                        if (k.loseLife(g.px, S.py - g.ph, 'الحجارة غطست!') <= 0) { k.finish({ lose: true, title: 'ولا يهمك… صلّي وفكّر خطوة خطوة وجرّب تاني', finaleT: 1.2 }); return; }
+                        if (k.loseLife(g.px, S.py - g.ph, 'الحجارة غطست!') <= 0) { k.finish({ lose: true, title: plain(UI.lose || 'ولا يهمك… صلّي وفكّر خطوة خطوة وجرّب تاني'), finaleT: 1.2 }); return; }
                     }
                 } else if (col.st === 'sunk') {
                     col.t2 += dt;

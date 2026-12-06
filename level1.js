@@ -7,6 +7,7 @@
 var LEVEL1_SUBJECTS = {
     l1_bible: (typeof L1_BIBLE !== 'undefined') ? L1_BIBLE : null,
     l1_service: (typeof L1_SERVICE !== 'undefined') ? L1_SERVICE : null,
+    l1_behavior: (typeof L1_BEHAVIOR !== 'undefined') ? L1_BEHAVIOR : null,
     // Level 2 subject on this engine (fresh key; the old Level 2 `life` lessons were removed)
     l2_life: (typeof L2_LIFE !== 'undefined') ? L2_LIFE : null,
     l2_bible: (typeof L2_BIBLE !== 'undefined') ? L2_BIBLE : null
@@ -55,6 +56,15 @@ var L1_MAP_POSITIONS = {
         { left: 22.7, top: 60.0 },
         { left: 7.4, top: 35.2 }
     ],
+    // Map numbers 1..6 = station index 0..5 (top row 1-3, bottom row 4-6)
+    l1_behavior: [
+        { left: 16.0, top: 29.4 },
+        { left: 42.5, top: 32.7 },
+        { left: 70.1, top: 31.6 },
+        { left: 21.9, top: 58.0 },
+        { left: 51.9, top: 61.3 },
+        { left: 78.7, top: 57.8 }
+    ],
     l2_life: [
         { left: 14.0, top: 32.6 },
         { left: 37.5, top: 41.4 },
@@ -91,6 +101,13 @@ var L1_ROUTES = {
         [[79.3, 52.1], [76.0, 72.0], [66.0, 80.0], [51.1, 65.1]],
         [[51.1, 65.1], [44.0, 79.0], [32.0, 78.0], [22.7, 60.0]],
         [[22.7, 60.0], [15.5, 60.0], [11.0, 48.0], [7.4, 35.2]]
+    ],
+    l1_behavior: [
+        [[16.0, 29.4], [19.0, 47.0], [31.0, 52.0], [42.5, 49.0], [42.5, 32.7]],
+        [[42.5, 32.7], [44.0, 50.0], [56.0, 53.0], [67.0, 50.0], [70.1, 31.6]],
+        [[70.1, 31.6], [66.0, 52.0], [50.0, 56.0], [35.0, 60.0], [24.0, 66.0], [21.9, 58.0]],
+        [[21.9, 58.0], [24.0, 74.0], [38.0, 80.0], [50.0, 78.0], [51.9, 61.3]],
+        [[51.9, 61.3], [55.0, 78.0], [66.0, 76.0], [75.0, 70.0], [78.7, 57.8]]
     ],
     l2_life: [
         [[14.0, 32.6], [26.4, 44.5], [37.5, 41.4]],

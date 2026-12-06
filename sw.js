@@ -3,7 +3,7 @@
 // ============================================================
 
 // --- Cache Config ---
-var CACHE_NAME = 'min-el-batal-v48';
+var CACHE_NAME = 'min-el-batal-v50';
 var STATIC_ASSETS = [
     '/',
     '/index.html',
@@ -15,8 +15,11 @@ var STATIC_ASSETS = [
     '/level1-arcade.js',
     '/level1-service-data.js',
     '/level1-arcade-service.js',
+    '/level1-behavior-data.js',
+    '/level1-arcade-behavior.js',
     '/level2-life-data.js',
     '/level2-arcade-life.js',
+    '/level2-arcade-life-extra.js',
     '/compete-bank.js',
     '/attendance.js',
     '/game-ui.css',
@@ -39,6 +42,8 @@ var STATIC_ASSETS = [
     '/images/l2-life-map-tiny.jpg',
     '/images/l1-service-map.jpg',
     '/images/l1-service-map-tiny.jpg',
+    '/images/l1-behavior-map.jpg',
+    '/images/l1-behavior-map-tiny.jpg',
     '/images/l1-bible-map.jpg',
     '/images/l1-bible-map-tiny.jpg',
     '/manifest.json',

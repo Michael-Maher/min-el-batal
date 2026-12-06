@@ -32,3 +32,11 @@ Verses in Van Dyke wording; Psalm refs use Van Dyke (Hebrew) numbering.
 9. **Doc line «كتر القعدة على الموبايل يصيب بالغباء»** — not used; replaced with a softer "وقتك أمانة".
 10. Image `elder-writing.jpg` actually shows Christ washing an elder's feet; used as the «القائد الخادم» card (يو ١٣).
 11. Scenario rounds about smoking and bullying: wise answer includes telling a trusted adult / refusing; confirm tone is fine for prep-school.
+
+## 2026-12-01 additions
+- Cards: station 1 «جسد واحد وأعضاء كتير» (١ كو ١٢: ١٥، ١٧، ٢١، ٢٧, from the book's passage); station 3 To-Do in a
+  paper or an app (Google Calendar, from the book) and «قول لأ» under priorities; station 4 «كل علاقة في حياتك مسؤولية».
+- New games content (treasure 15 q per station, word search / verse order, 6 arcades) drawn from the station cards
+  and the Bible; verses in Van Dyke. The book's Nehemiah refs are used corrected as logged above (نح ٤: ٣، ٦: ٨، ٦: ١١).
+- Still omitted on purpose: the secular examples of lecture 2 (Edison, Disney, Oprah, Einstein) and the line about the
+  phone «يصيب بالغباء» (see items 2 and 9 above).
